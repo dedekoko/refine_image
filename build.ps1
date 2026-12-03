@@ -2,9 +2,10 @@
 .SYNOPSIS
   بناء refine_image وختم الإصدار.
 .DESCRIPTION
-  بناء عادي:   .\build.ps1                (لا يغيّر version.json ولا أي ملف متتبَّع؛ الناتج باسم يحمل البصمة)
-  بناء إصدار:  .\build.ps1 -Bump patch    (أو minor أو major؛ من شجرة نظيفة؛ الناتج باسم بلا بصمة)
-  الرقم من version.json (MAJOR.MINOR.PATCH فقط)، وكل بناء يختم البصمة في src\refine_image\_build_stamp.py.
+  بناء عادي:   .\build.ps1                (لا يغيّر version.json ولا أي ملف متتبَّع)
+  بناء إصدار:  .\build.ps1 -Bump patch    (أو minor أو major؛ من شجرة نظيفة)
+  الرقم من version.json (MAJOR.MINOR.PATCH فقط). اسم الناتج والواجهة يحملان الرقم وحده؛
+  والبصمة تُختم في src\refine_image\_build_stamp.py للسجلّ وتقرير المشكلة فقط.
 #>
 param(
     [ValidateSet('patch', 'minor', 'major')][string]$Bump,
@@ -73,9 +74,10 @@ $Number = '{0}.{1}.{2}' -f $v.major, $v.minor, $v.patch
 $git = Get-GitState
 $Fingerprint = Write-Stamp $Number $git.Commit $git.Dirty
 
-# اسم الناتج: الإصدار بلا بصمة، والاختبار بالبصمة
+# اسم الناتج: الرقم وحده دائمًا (قرار المستخدم 2026-12-03: لا بصمة مع الإصدار في الاسم
+# ولا في الواجهة). البصمة تبقى في ملف الختم للسجلّ وتقرير المشكلة فقط.
 # (الناتج برنامج محمول يعمل مباشرة لا مثبّت، فلا «Setup» في اسمه)
-$OutName = if ($Bump) { "$AppName-$Number" } else { "$AppName-$Number-$Fingerprint" }
+$OutName = "$AppName-$Number"
 Write-Host "الإصدار $Number · $Fingerprint -> $OutName"
 
 # خصائص الـ exe: أربعة أجزاء داخليًّا فقط (الرابع صفر دائمًا)
@@ -88,7 +90,7 @@ VSVersionInfo(
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('FileVersion', '$Number.0'),
-      StringStruct('ProductVersion', '$Number+$Fingerprint'),
+      StringStruct('ProductVersion', '$Number'),
       StringStruct('ProductName', '$AppName')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
