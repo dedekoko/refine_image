@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
     def _build_run_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
         row.setSpacing(tk.SPACE_M)
-        self._start = self._icon_button(t("main.start.button"), "start")
+        self._start = self._icon_button(t("main.start.button"), "start-on-accent")
         set_variant(self._start, "primary")
         set_tooltip(self._start, t("main.start.tooltip"))
         self._start.clicked.connect(self.start)

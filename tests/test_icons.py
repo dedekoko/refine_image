@@ -17,7 +17,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 REQUIRED = {
     "app", "upload", "image", "folder", "folder-open", "pdf", "delete", "model", "scale",
-    "output-format", "settings", "chevron", "start", "stop", "done", "error", "warning",
+    "output-format", "settings", "chevron", "start", "start-on-accent", "stop", "done", "error", "warning",
     "info", "gpu", "bug-report", "copy",
 }
 
@@ -71,12 +71,14 @@ def test_svg_valid_and_colored(name):
     assert any(_chroma(c) >= 40 for c in cols), f"{name} بلا لون"
     # تباين الفاتح: اللون الرئيسي ليس قريبًا من الأبيض
     main = max((c for c in cols if _chroma(c) >= 40), key=_chroma)
-    assert _lum(main) < 0.85
+    # نسخ ``*-on-accent`` تقع على خلفية التمييز لا على خلفية الصفحة، فتباينها يُقاس معها (فاتحة في الفاتح، داكنة في الداكن).
+    on_accent = name.endswith("-on-accent")
+    assert on_accent or _lum(main) < 0.85
     if "dark" in e:
         dcols = _colors({"paths": e["dark"]["paths"]})
         assert all(HEX.match(c) for c in dcols)
         dmain = max((c for c in dcols if _chroma(c) >= 40), key=_chroma)
-        assert _lum(dmain) > 0.15
+        assert on_accent or _lum(dmain) > 0.15
 
 
 def test_missing_name_returns_fallback_and_logs(caplog):

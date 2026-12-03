@@ -10,3 +10,4 @@
 {"agent":"ui-strings","mode":"changed","date":"2026-12-03T14:42:57Z","commit":"2cde6a7","result":"ok","note":"tokens.py وcomponents.py بلا نصوص ظاهرة مكتوبة؛ preview.py أداة مطوّر فلم تُنقل نصوصها"}
 {"agent":"ui-strings","mode":"changed","date":"2026-12-03T15:30:00Z","commit":"9176b6f","result":"ok","note":"نُقل فاصلا القائمة والتقدّم إلى مفتاحين بمتغيّرات؛ 86 اختبارًا تنجح"}
 {"agent":"fluent-ui","mode":"changed","date":"2026-12-03T14:52:15Z","commit":"9176b6f","result":"ok","note":"main_window: هوامش ومسافات وأيقونات وأحجام من tokens؛ مسافة أيقونة-نص مشتركة (components.button_icon)؛ 86 اختبارًا تنجح"}
+{"agent":"icons-collector","mode":"changed","date":"2026-12-03T14:58:00Z","commit":"14ed7f0","result":"ok","note":"السجلّ مطابق في الملفات الثلاثة؛ أُضيفت start-on-accent (فاتحة في الفاتح، داكنة في الداكن) لزرّ ابدأ على خلفية التمييز؛ 88 اختبارًا تنجح"}

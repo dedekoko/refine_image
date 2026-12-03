@@ -515,6 +515,33 @@
       ]
     }
   },
+  "start-on-accent": {
+    "viewBox": "0 0 24 24",
+    "paths": [
+      {
+        "d": "M7.5 4.5l12 7.5-12 7.5z",
+        "fill": "#E2FBB8"
+      },
+      {
+        "d": "M7.5 4.5l12 7.5-12 7.5z",
+        "stroke": "#E2FBB8",
+        "stroke-width": 2
+      }
+    ],
+    "dark": {
+      "paths": [
+        {
+          "d": "M7.5 4.5l12 7.5-12 7.5z",
+          "fill": "#063A08"
+        },
+        {
+          "d": "M7.5 4.5l12 7.5-12 7.5z",
+          "stroke": "#063A08",
+          "stroke-width": 2
+        }
+      ]
+    }
+  },
   "stop": {
     "viewBox": "0 0 24 24",
     "paths": [
