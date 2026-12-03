@@ -97,6 +97,16 @@ VSVersionInfo(
 
 if ($StampOnly) { return }
 
+# --- افتراضيات الحزمة = اختيارات المطوّر المحفوظة (عدا ما يخصّ جهازه) ---
+# defaults.json المتتبَّع لا يُمسّ؛ تُكتب نسخة مدمجة في build\ تُضمَّن في الحزمة مكانه.
+$PackagedDefaults = Join-Path $Root 'build\defaults.json'
+$Py = Join-Path $Root '.venv\Scripts\python.exe'
+$env:PYTHONPATH = Join-Path $Root 'src'
+& $Py -m refine_image.settings export-defaults $PackagedDefaults
+if ($LASTEXITCODE -ne 0) { throw 'تعذّر توليد افتراضيات الحزمة من إعدادات المستخدم.' }
+
 # ===== موضع أمر PyInstaller (يُكمَل لاحقًا) =====
 # استعمل: --version-file $VersionRc ، واسم الناتج $OutName
+# وضمّن الافتراضيات المدمجة بدل المتتبَّعة: --add-data "$PackagedDefaults;refine_image"
+# (واستبعد src\refine_image\defaults.json من البيانات كي لا يتعارض الهدفان)
 # ================================================
