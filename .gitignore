@@ -18,6 +18,10 @@ src/refine_image/_build_stamp.py
 
 # مخرجات التجارب
 out/
+# صور تجربة الجلسة الأولى (نحو 1.7 GB)، ليست من المشروع
+/sample/
+/pages_merged/
+/pages_x4/
 *.log
 
 # الأسرار
