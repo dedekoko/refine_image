@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# البناء
+build/
+dist/
+*.spec.bak
+
+# المحرّك والنماذج: تُنزَّل بسكربت tools/fetch_engine.ps1 ولا تُودَع
+vendor/realesrgan/
+
+# ملف ختم الإصدار المولَّد عند البناء
+src/refine_image/_build_stamp.py
+
+# مخرجات التجارب
+out/
+*.log
+
+# الأسرار
+SECRETS.local.*
+*أسرار*
+.env
+*.jks
+*.keystore
+*.pfx
+key.properties
+keystore.properties
+
+# محلي
+.claude/settings.local.json
+Thumbs.db
