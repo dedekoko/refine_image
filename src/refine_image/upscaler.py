@@ -17,6 +17,12 @@ ENGINE_EXE = "realesrgan-ncnn-vulkan.exe"
 MAX_SCALE = 4
 
 _PROGRESS = re.compile(r"(\d+(?:\.\d+)?)%")
+# المحرّك يبدأ كل تشغيل بسطور مثل: [0 NVIDIA GeForce RTX 4070]  queueC=...
+_GPU_LINE = re.compile(r"^\[\d+ (.+?)\]")
+# ضلع صورة الفحص بالبكسل: أصغر من ذلك يُربك المحرّك (جُرّب 8 فطبع خطأ Vulkan).
+_PROBE_SIDE = 32
+
+_gpu_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -102,10 +108,16 @@ def upscale(
         )
         tail: list[str] = []
         assert process.stderr is not None
+        global _gpu_name
         for line in process.stderr:
+            gpu = _GPU_LINE.match(line)
+            if gpu:
+                _gpu_name = gpu.group(1).strip()
+                continue
             match = _PROGRESS.search(line)
-            if match and on_progress:
-                on_progress(min(float(match.group(1)) / 100, 1.0))
+            if match:
+                if on_progress:
+                    on_progress(min(float(match.group(1)) / 100, 1.0))
             elif line.strip():
                 tail = (tail + [line.strip()])[-8:]
         code = process.wait()
@@ -122,6 +134,22 @@ def upscale(
     if on_progress:
         on_progress(1.0)
     return result
+
+
+def gpu_name() -> str | None:
+    """اسم كرت الشاشة كما أعلنه المحرّك في آخر تشغيل، أو None إن لم يُشغَّل بعد."""
+    return _gpu_name
+
+
+def probe() -> str:
+    """يشغّل المحرّك على صورة صغيرة ليتأكّد أنه يعمل، ويعيد اسم كرت الشاشة.
+
+    يرفع EngineError إن غاب المحرّك أو فشل (كرت بلا Vulkan مثلًا). يُستدعى مرة
+    عند الإقلاع في خيط خلفي: يأخذ نحو ثانية.
+    """
+    sample = Image.new("RGB", (_PROBE_SIDE, _PROBE_SIDE), (128, 128, 128))
+    upscale(sample, model="realesr-animevideov3", scale=2)
+    return _gpu_name or ""
 
 
 def copy_engine(destination: Path) -> None:

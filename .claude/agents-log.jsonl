@@ -5,3 +5,6 @@
 {"agent":"config-guard","mode":"apply","date":"2026-12-03T00:00:00Z","commit":"9c11fbf","result":"ok","note":"settings.py + defaults.json + اختبارات؛ build.ps1 يولّد build/defaults.json من إعدادات المطوّر عدا last_output_dir؛ لا أسرار"}
 {"agent":"ui-strings","mode":"apply","date":"2026-12-03T00:00:00Z","commit":"39aad8b","result":"ok","note":"أُنشئ نظام النصوص: locales/ar.json وi18n.py (t) واختباراته؛ مفاتيح الإعدادات والنافذة الرئيسية والأخطاء"}
 {"agent":"icons-collector","mode":"apply","date":"2026-12-03T14:33:14Z","commit":"39aad8b","result":"ok","note":"مشروع جديد: سجلّ icons.json (21 أيقونة ملوّنة بنسخ dark) + icons.py + test_icons.py + tools/make_ico.py؛ لا واجهة بعد، فلا أيقونات مبعثرة؛ لم يُودَع شيء"}
+{"agent":"ui-strings","mode":"changed","date":"2026-12-03T14:35:04Z","commit":"2cde6a7","result":"ok","note":"icons.py: لا نصوص ظاهرة للمستخدم (تحذير سجلّ وRuntimeError للمبرمج ومعرّفات)؛ لم يُنقل شيء"}
+{"agent":"fluent-ui","mode":"apply","date":"2026-12-03T00:00:00Z","commit":"2cde6a7","result":"ok","note":"مشروع جديد: أُنشئ ui/ (tokens وstyles وtheme وcomponents وtooltip وpreview) واختبارات test_ui؛ QSS مولَّد من الرموز؛ لم يُودَع شيء"}
+{"agent":"ui-strings","mode":"changed","date":"2026-12-03T14:42:57Z","commit":"2cde6a7","result":"ok","note":"tokens.py وcomponents.py بلا نصوص ظاهرة مكتوبة؛ preview.py أداة مطوّر فلم تُنقل نصوصها"}
