@@ -29,7 +29,8 @@ from PySide6.QtWidgets import (
 from .. import icons, pdf_pages, pipeline, upscaler, version_info
 from ..i18n import t
 from ..settings import Field, Settings, panel_fields
-from .components import Accordion, DropZone, Section, SegmentedControl
+from . import tokens as tk
+from .components import Accordion, DropZone, Section, SegmentedControl, set_button_icon
 from .theme import set_role, set_variant
 from .tooltip import set_tooltip
 from .worker import ProbeWorker, UpscaleWorker
@@ -38,8 +39,8 @@ from .worker import ProbeWorker, UpscaleWorker
 _MAIN_KEYS = ("model", "scale", "pdf_as_shown", "output_format")
 # دقّة شريط التقدّم: أجزاء من ألف ليتحرّك بنعومة داخل الصفحة الواحدة.
 _PROGRESS_STEPS = 1000
-_ICON_SMALL = 16
-_ICON_ROW = 20
+_ICON_SMALL = tk.ICON_SMALL
+_ICON_ROW = tk.ICON_MEDIUM
 _SECONDS_PER_MINUTE = 60
 
 _SEVERITY_ICONS = {"error": "error", "warning": "warning", "info": "info", "done": "done"}
@@ -75,13 +76,13 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle(t("main.window.title"))
         self.setWindowIcon(icons.app_icon())
-        self.setMinimumSize(640, 720)
+        self.setMinimumSize(tk.WINDOW_MIN_WIDTH, tk.WINDOW_MIN_HEIGHT)
 
         root = QWidget()
         self.setCentralWidget(root)
         layout = QVBoxLayout(root)
-        layout.setContentsMargins(16, 16, 16, 12)
-        layout.setSpacing(12)
+        layout.setContentsMargins(tk.SPACE_L, tk.SPACE_L, tk.SPACE_L, tk.SPACE_M)
+        layout.setSpacing(tk.SPACE_M)
         layout.addWidget(self._build_drop())
         layout.addWidget(self._build_list(), 1)
         layout.addWidget(self._build_options())
@@ -110,7 +111,7 @@ class MainWindow(QMainWindow):
     def _icon_button(self, text: str, name: str) -> QPushButton:
         """زرّ بأيقونة من السجلّ يُعاد رسمها عند تبدّل المظهر."""
         button = QPushButton(text)
-        button.setIcon(icons.icon(name, _ICON_SMALL))
+        set_button_icon(button, name, _ICON_SMALL)
         self._icon_buttons.append((button, name))
         return button
 
@@ -119,7 +120,7 @@ class MainWindow(QMainWindow):
         holder = QWidget()
         row = QHBoxLayout(holder)
         row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(6)
+        row.setSpacing(tk.SPACE_S)
         row.addWidget(self._icon_label(icon_name))
         label = QLabel(text)
         set_role(label, "caption")
@@ -134,7 +135,7 @@ class MainWindow(QMainWindow):
         holder = QWidget()
         column = QVBoxLayout(holder)
         column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(8)
+        column.setSpacing(tk.SPACE_S)
         column.addWidget(self._drop)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
@@ -160,7 +161,7 @@ class MainWindow(QMainWindow):
         header.addWidget(self._clear_button)
         self._list_section.add_layout(header)
         self._list = QListWidget()
-        self._list.setMinimumHeight(96)
+        self._list.setMinimumHeight(tk.LIST_MIN_HEIGHT)
         self._list_section.add_widget(self._list)
         self._empty = QLabel(t("main.list.empty"))
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -171,8 +172,8 @@ class MainWindow(QMainWindow):
     def _build_options(self) -> QWidget:
         section = Section("", tone="blue")
         grid = QGridLayout()
-        grid.setHorizontalSpacing(24)
-        grid.setVerticalSpacing(6)
+        grid.setHorizontalSpacing(tk.SPACE_XL)
+        grid.setVerticalSpacing(tk.SPACE_XS)
 
         model = self._fields["model"]
         self._model = QComboBox()
@@ -237,8 +238,8 @@ class MainWindow(QMainWindow):
         self._more = Accordion(t("main.more.title"), icon_name="settings")
         self._more_controls: dict[str, QWidget] = {}
         grid = QGridLayout()
-        grid.setHorizontalSpacing(16)
-        grid.setVerticalSpacing(8)
+        grid.setHorizontalSpacing(tk.SPACE_L)
+        grid.setVerticalSpacing(tk.SPACE_S)
         row = 0
         for field in panel_fields():
             if field.key in _MAIN_KEYS:
@@ -287,8 +288,8 @@ class MainWindow(QMainWindow):
     def _build_message(self) -> QWidget:
         self._message_box = QWidget()
         row = QHBoxLayout(self._message_box)
-        row.setContentsMargins(4, 0, 4, 0)
-        row.setSpacing(8)
+        row.setContentsMargins(tk.SPACE_XS, 0, tk.SPACE_XS, 0)
+        row.setSpacing(tk.SPACE_S)
         self._message_icon = QLabel()
         self._message_text = QLabel()
         self._message_text.setWordWrap(True)
@@ -299,7 +300,7 @@ class MainWindow(QMainWindow):
 
     def _build_run_row(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        row.setSpacing(12)
+        row.setSpacing(tk.SPACE_M)
         self._start = self._icon_button(t("main.start.button"), "start")
         set_variant(self._start, "primary")
         set_tooltip(self._start, t("main.start.tooltip"))
@@ -307,7 +308,7 @@ class MainWindow(QMainWindow):
         row.addWidget(self._start)
 
         column = QVBoxLayout()
-        column.setSpacing(4)
+        column.setSpacing(tk.SPACE_XS)
         self._bar = QProgressBar()
         self._bar.setRange(0, _PROGRESS_STEPS)
         self._bar.setTextVisible(False)
@@ -331,8 +332,8 @@ class MainWindow(QMainWindow):
         bar.setSizeGripEnabled(False)
         holder = QWidget()
         row = QHBoxLayout(holder)
-        row.setContentsMargins(8, 0, 8, 0)
-        row.setSpacing(6)
+        row.setContentsMargins(tk.SPACE_S, 0, tk.SPACE_S, 0)
+        row.setSpacing(tk.SPACE_S)
         self._gpu_icon = self._icon_label("gpu")
         self._gpu_text = QLabel()
         set_role(self._gpu_text, "caption")
@@ -344,6 +345,7 @@ class MainWindow(QMainWindow):
         # رقم الإصدار وبصمته لاتينيان؛ يبقيان من اليسار إلى اليمين.
         self._version.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         set_role(self._version, "caption")
+        self._version.setContentsMargins(tk.SPACE_S, 0, tk.SPACE_S, 0)
         bar.addPermanentWidget(self._version)
 
     # ---- القائمة --------------------------------------------------------
@@ -413,8 +415,10 @@ class MainWindow(QMainWindow):
                     out_width=detail[1] * scale, out_height=detail[2] * scale,
                 )
                 icon_name = "image"
-            # اسم الملف بين علامتي عزل اتجاه كي لا يختلط ترتيب حروفه اللاتينية بالنصّ العربي.
-            item = QListWidgetItem(icons.icon(icon_name, _ICON_ROW), f"⁨{path.name}⁩  ·  {text}")
+            # علامتا عزل الاتجاه حول الاسم داخل نصّ المفتاح نفسه (لاتينية الاسم لا تختلط بالعربي).
+            item = QListWidgetItem(
+                icons.icon(icon_name, _ICON_ROW), t("main.list.item_line", name=path.name, detail=text)
+            )
             item.setData(Qt.ItemDataRole.UserRole, icon_name)
             self._list.addItem(item)
         has_items = bool(self._inputs)
@@ -493,9 +497,10 @@ class MainWindow(QMainWindow):
         if progress.index >= 1 and done > 0:
             remaining = elapsed / done * (progress.total - done)
             if remaining >= _SECONDS_PER_MINUTE:
-                text += "  ·  " + t("main.progress.remaining_minutes", minutes=round(remaining / _SECONDS_PER_MINUTE))
+                left = t("main.progress.remaining_minutes", minutes=round(remaining / _SECONDS_PER_MINUTE))
             else:
-                text += "  ·  " + t("main.progress.remaining_seconds", seconds=max(round(remaining), 1))
+                left = t("main.progress.remaining_seconds", seconds=max(round(remaining), 1))
+            text = t("main.progress.with_remaining", progress=text, remaining=left)
         self._progress_text.setText(text)
 
     def _on_succeeded(self, written: list, cancelled: bool) -> None:
@@ -582,7 +587,7 @@ class MainWindow(QMainWindow):
             for label, name, size in self._icon_labels:
                 label.setPixmap(icons.pixmap(name, size))
             for button, name in self._icon_buttons:
-                button.setIcon(icons.icon(name, _ICON_SMALL))
+                set_button_icon(button, name, _ICON_SMALL)
             for index in range(self._list.count()):
                 item = self._list.item(index)
                 item.setIcon(icons.icon(item.data(Qt.ItemDataRole.UserRole), _ICON_ROW))

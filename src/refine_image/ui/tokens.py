@@ -29,6 +29,17 @@ SCROLLBAR_WIDTH = 12
 TOOLTIP_MAX_WIDTH = 320
 TOOLTIP_DELAY_MS = 400
 
+# ---- الأيقونات (px) ----
+ICON_SMALL = 16              # داخل الأزرار وعناوين الاختيارات
+ICON_MEDIUM = 20             # صفوف القوائم وأيقونات الرسائل وعناوين الأقسام
+ICON_LARGE = 48              # منطقة الإسقاط
+ICON_TEXT_GAP = SPACE_S      # المسافة بين أيقونة الزرّ ونصّه
+
+# ---- النافذة الرئيسية ----
+WINDOW_MIN_WIDTH = 640
+WINDOW_MIN_HEIGHT = 720
+LIST_MIN_HEIGHT = 96
+
 # ---- الخط ----
 # Segoe UI Variable لا يدعم العربية، فيليه Segoe UI (Qt يرجع إلى التالي لكل حرف مفقود).
 FONT_FAMILIES = ("Segoe UI Variable Text", "Segoe UI", "Tahoma")

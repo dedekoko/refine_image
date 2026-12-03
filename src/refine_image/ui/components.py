@@ -8,8 +8,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from PySide6.QtCore import QEvent, Qt, Signal
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import QEvent, QSize, Qt, Signal
+from PySide6.QtGui import QGuiApplication, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QAbstractButton,
     QButtonGroup,
@@ -28,9 +28,40 @@ from .. import icons
 from . import theme
 from . import tokens as tk
 
-ICON_SIZE = 20
-ARROW_SIZE = 16
+ICON_SIZE = tk.ICON_MEDIUM
+ARROW_SIZE = tk.ICON_SMALL
 ARROW_OPEN_ROTATION = -90  # سهم chevron يشير يسارًا مغلقًا، وللأسفل مفتوحًا
+# المسافة التي يتركها Qt وحده بين أيقونة الزرّ ونصّه؛ ولا يتيح QSS ضبطها.
+_QT_ICON_TEXT_GAP = 4
+
+
+def button_icon(name: str, size: int = tk.ICON_SMALL) -> QIcon:
+    """أيقونة زرّ ملوّنة من السجلّ بمسافة Fluent بينها وبين النص.
+
+    لماذا: Qt يثبّت المسافة بين الأيقونة والنص على 4px ولا يسمح لـ QSS بتغييرها، فنُلحق بالصورة
+    شفافًا من جهة النص حتى تبلغ ``tokens.ICON_TEXT_GAP``. على الزرّ استدعاء ``set_button_icon``
+    (يضبط ``iconSize`` ليشمل الشفاف)، ويصحّ لاتجاه التطبيق الحالي (RTL: النص على يسار الأيقونة).
+    """
+    extra = max(tk.ICON_TEXT_GAP - _QT_ICON_TEXT_GAP, 0)
+    base = icons.icon(name, size)
+    rtl = QGuiApplication.layoutDirection() == Qt.LayoutDirection.RightToLeft
+    dpr = QGuiApplication.primaryScreen().devicePixelRatio() if QGuiApplication.primaryScreen() else 1.0
+    result = QIcon()
+    for mode in (QIcon.Mode.Normal, QIcon.Mode.Disabled):
+        pix = QPixmap(round((size + extra) * dpr), round(size * dpr))
+        pix.setDevicePixelRatio(dpr)
+        pix.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pix)
+        painter.drawPixmap(extra if rtl else 0, 0, base.pixmap(size, size, mode))
+        painter.end()
+        result.addPixmap(pix, mode)
+    return result
+
+
+def set_button_icon(button: QAbstractButton, name: str, size: int = tk.ICON_SMALL) -> None:
+    """يضع على الزرّ أيقونة ``button_icon`` ويضبط ``iconSize`` ليشمل المسافة."""
+    button.setIconSize(QSize(size + max(tk.ICON_TEXT_GAP - _QT_ICON_TEXT_GAP, 0), size))
+    button.setIcon(button_icon(name, size))
 
 
 def _icon_label(name: str, size: int) -> QLabel:
@@ -341,7 +372,7 @@ class DropZone(QFrame):
         self._hint.setVisible(bool(hint))
 
     def _refresh_icon(self) -> None:
-        size = 48
+        size = tk.ICON_LARGE
         self._icon.setPixmap(icons.icon(self._icon_name, size).pixmap(size, size))
 
     def _set_drag_over(self, on: bool) -> None:
