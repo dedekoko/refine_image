@@ -1,0 +1,4 @@
+{"agent":"version-stamper","mode":"apply","date":"2026-12-03T00:00:00Z","commit":"71d4f91","result":"ok","note":"version.json 0.1.0، ختم _build_stamp.py، version_info.version_text، build.ps1 مع -Bump"}
+{"agent":"config-guard","mode":"changed","date":"2026-12-03T00:00:00Z","commit":"71d4f91","result":"ok","note":"tools/fetch_engine.ps1: رابط المحرّك والبصمة ثوابت أمان مثبّتة عن قصد، لا إعداد؛ لم يُنقل شيء ولم يُعدَّل أي ملف"}
+{"agent":"ui-strings","mode":"changed","date":"2026-12-03T00:00:00Z","commit":"71d4f91","result":"ok","note":"build.ps1: رسائله (Write-Host وthrow) للمطوّر وقت البناء فهي مستثناة كـ tools/fetch_engine.ps1؛ لا نصّ واجهة؛ لم يُعدَّل أي ملف"}
+{"agent":"ui-strings","mode":"changed","date":"2026-12-03T00:00:00Z","commit":"71d4f91","result":"ok","note":"tools/fetch_engine.ps1: رسائل للمطوّر وقت البناء لا نصوص واجهة؛ لم يُنقل شيء (سطر أعادته الجلسة بعد أن سقط من السجلّ)"}
