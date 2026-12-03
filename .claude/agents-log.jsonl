@@ -11,3 +11,5 @@
 {"agent":"ui-strings","mode":"changed","date":"2026-12-03T15:30:00Z","commit":"9176b6f","result":"ok","note":"نُقل فاصلا القائمة والتقدّم إلى مفتاحين بمتغيّرات؛ 86 اختبارًا تنجح"}
 {"agent":"fluent-ui","mode":"changed","date":"2026-12-03T14:52:15Z","commit":"9176b6f","result":"ok","note":"main_window: هوامش ومسافات وأيقونات وأحجام من tokens؛ مسافة أيقونة-نص مشتركة (components.button_icon)؛ 86 اختبارًا تنجح"}
 {"agent":"icons-collector","mode":"changed","date":"2026-12-03T14:58:00Z","commit":"14ed7f0","result":"ok","note":"السجلّ مطابق في الملفات الثلاثة؛ أُضيفت start-on-accent (فاتحة في الفاتح، داكنة في الداكن) لزرّ ابدأ على خلفية التمييز؛ 88 اختبارًا تنجح"}
+{"agent":"ui-strings","mode":"changed","date":"2026-12-03T00:00:00Z","commit":"91398d4","result":"ok","note":"crash.py وmain_window.py بلا نصوص ظاهرة مكتوبة في الكود (كلها t)؛ build.ps1 رسائل مطوّر فتُرك؛ لا مفاتيح جديدة؛ pytest 118 نجح"}
+{"agent":"fluent-ui","mode":"changed","date":"2026-12-03T17:48:50Z","commit":"91398d4","result":"ok","note":"crash.py: تطبيق الشكل المشترك قبل رسالة فشل الإقلاع، RTL للصندوق ولرسالة ويندوز، زر النسخ primary"}

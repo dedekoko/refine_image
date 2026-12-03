@@ -19,3 +19,11 @@ def _qt_application():
     from PySide6.QtWidgets import QApplication
 
     return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(autouse=True)
+def _isolated_logs(tmp_path, monkeypatch):
+    """مجلد سجلّات مؤقت لكل اختبار: لا اختبار يقرأ أو يكتب في ``%AppData%`` الحقيقي."""
+    from refine_image import diagnostics
+
+    monkeypatch.setenv(diagnostics.LOG_ENV, str(tmp_path / "logs-env"))

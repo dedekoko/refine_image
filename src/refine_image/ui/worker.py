@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 from PIL import UnidentifiedImageError
 from PySide6.QtCore import QThread, Signal
 
 from .. import pipeline, upscaler
+
+_log = logging.getLogger(__name__)
 
 
 class UpscaleWorker(QThread):
@@ -54,6 +57,8 @@ class UpscaleWorker(QThread):
             # الإخراج، لأن المدخلات فُتحت عند إضافتها إلى القائمة.
             self.failed.emit("error.output_write", self._current, str(error))
         except Exception as error:  # noqa: BLE001 (لا يسقط الخيط بصمت)
+            # خطأ لم نتوقّعه: مكدّسه كاملًا في السجلّ، فالإشارة تحمل سطره الأخير وحده.
+            _log.exception("unexpected error in the upscale worker")
             self.failed.emit("error.upscale_failed", self._current, repr(error))
         else:
             self.succeeded.emit(written, len(written) < len(self._items))
@@ -72,4 +77,6 @@ class ProbeWorker(QThread):
         try:
             self.ready.emit(upscaler.probe())
         except Exception as error:  # noqa: BLE001 (أي فشل يعني أن المحرّك لا يعمل)
+            if not isinstance(error, upscaler.EngineError):
+                _log.exception("unexpected error in the engine probe")
             self.failed.emit(str(error))

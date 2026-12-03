@@ -28,6 +28,7 @@ PROGRESS_HEIGHT = 8
 SCROLLBAR_WIDTH = 12
 TOOLTIP_MAX_WIDTH = 320
 TOOLTIP_DELAY_MS = 400
+FEEDBACK_MS = 2500           # مدّة بقاء تأكيد قصير على زرّ (مثل «نُسخ التقرير») قبل أن يعود نصّه
 
 # ---- الأيقونات (px) ----
 ICON_SMALL = 16              # داخل الأزرار وعناوين الاختيارات

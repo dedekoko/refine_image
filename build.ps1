@@ -74,7 +74,8 @@ $git = Get-GitState
 $Fingerprint = Write-Stamp $Number $git.Commit $git.Dirty
 
 # اسم الناتج: الإصدار بلا بصمة، والاختبار بالبصمة
-$OutName = if ($Bump) { "$AppName-Setup-$Number" } else { "$AppName-Setup-$Number-$Fingerprint" }
+# (الناتج برنامج محمول يعمل مباشرة لا مثبّت، فلا «Setup» في اسمه)
+$OutName = if ($Bump) { "$AppName-$Number" } else { "$AppName-$Number-$Fingerprint" }
 Write-Host "الإصدار $Number · $Fingerprint -> $OutName"
 
 # خصائص الـ exe: أربعة أجزاء داخليًّا فقط (الرابع صفر دائمًا)
@@ -105,8 +106,43 @@ $env:PYTHONPATH = Join-Path $Root 'src'
 & $Py -m refine_image.settings export-defaults $PackagedDefaults
 if ($LASTEXITCODE -ne 0) { throw 'تعذّر توليد افتراضيات الحزمة من إعدادات المستخدم.' }
 
-# ===== موضع أمر PyInstaller (يُكمَل لاحقًا) =====
-# استعمل: --version-file $VersionRc ، واسم الناتج $OutName
-# وضمّن الافتراضيات المدمجة بدل المتتبَّعة: --add-data "$PackagedDefaults;refine_image"
-# (واستبعد src\refine_image\defaults.json من البيانات كي لا يتعارض الهدفان)
-# ================================================
+# --- المحرّك: يُنزَّل من الإصدار الرسمي إن لم يكن موجودًا ---
+& (Join-Path $Root 'tools\fetch_engine.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'تعذّر تجهيز محرّك التكبير.' }
+$Engine = Join-Path $Root 'vendor\realesrgan'
+
+# --- PyInstaller: ملف تنفيذي واحد بلا طرفية ---
+# المسارات كلها مطلقة: PyInstaller يفسّر مسارات --add-data نسبةً إلى مجلد ملف spec لا إلى الجذر.
+# ملفات البيانات لا تدخل الحزمة إلا بـ --add-data، فالافتراضيات المضمَّنة هي المدمجة وحدها
+# ولا تتعارض مع src\refine_image\defaults.json المتتبَّع.
+$Pkg = Join-Path $Root 'src\refine_image'
+$Dist = Join-Path $Root 'dist'
+$PyiArgs = @(
+    '-m', 'PyInstaller',
+    '--noconfirm', '--clean', '--onefile', '--windowed',
+    '--name', $OutName,
+    '--paths', (Join-Path $Root 'src'),
+    '--distpath', $Dist,
+    '--workpath', (Join-Path $Root 'build\pyi'),
+    '--specpath', (Join-Path $Root 'build'),
+    '--icon', (Join-Path $Pkg 'icons\app.ico'),
+    '--version-file', $VersionRc,
+    '--add-data', "$PackagedDefaults;refine_image",
+    '--add-data', "$(Join-Path $Pkg 'locales');refine_image\locales",
+    '--add-data', "$(Join-Path $Pkg 'icons\icons.json');refine_image\icons",
+    '--add-data', "$Engine;engine",
+    '--hidden-import', 'refine_image._build_stamp',
+    '--collect-all', 'pypdfium2',
+    '--collect-all', 'pypdfium2_raw',
+    (Join-Path $Pkg '__main__.py')
+)
+& $Py @PyiArgs
+if ($LASTEXITCODE -ne 0) { throw 'فشل بناء الملف التنفيذي.' }
+
+$Exe = Join-Path $Dist "$OutName.exe"
+if (-not (Test-Path -LiteralPath $Exe)) { throw "لم يُكتب الناتج المتوقّع: $Exe" }
+$Hash = (Get-FileHash -LiteralPath $Exe -Algorithm SHA256).Hash
+$SizeMb = [math]::Round((Get-Item -LiteralPath $Exe).Length / 1MB, 1)
+Write-Host "الناتج: $Exe"
+Write-Host "الحجم: $SizeMb MB"
+Write-Host "SHA-256: $Hash"

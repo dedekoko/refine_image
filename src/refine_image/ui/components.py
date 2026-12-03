@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLayout,
     QPushButton,
+    QSizePolicy,
     QStyle,
     QStyleOptionButton,
     QVBoxLayout,
@@ -33,6 +34,46 @@ ARROW_SIZE = tk.ICON_SMALL
 ARROW_OPEN_ROTATION = -90  # سهم chevron يشير يسارًا مغلقًا، وللأسفل مفتوحًا
 # المسافة التي يتركها Qt وحده بين أيقونة الزرّ ونصّه؛ ولا يتيح QSS ضبطها.
 _QT_ICON_TEXT_GAP = 4
+
+
+class ElidedLabel(QLabel):
+    """ملصق سطر واحد يختصر نصّه بـ«…» حين يضيق مكانه بدل أن يُقصّ من طرفه.
+
+    النص الكامل يبقى في ``full_text()`` ويظهر تلميحًا (بشكل المشروع) حين يُختصر.
+    لماذا: نصّ مختلط الاتجاه (عربي واسم لاتيني) إذا قُصّ ضاع أوّل الاسم بلا إشارة.
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._full = ""
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    def full_text(self) -> str:
+        """النص الكامل قبل الاختصار."""
+        return self._full
+
+    def setText(self, text: str) -> None:  # noqa: N802 (اسم Qt)
+        """يحفظ النص الكامل ويعرض ما يسعه العرض الحالي."""
+        self._full = text
+        self._refresh()
+        self.updateGeometry()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (اسم Qt)
+        """العرض المفضّل هو عرض النص كاملًا، فيأخذه التخطيط متى توفّر."""
+        hint = super().sizeHint()
+        return QSize(self.fontMetrics().horizontalAdvance(self._full), hint.height())
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 (اسم Qt)
+        """يعيد الاختصار عند تغيّر العرض."""
+        super().resizeEvent(event)
+        self._refresh()
+
+    def _refresh(self) -> None:
+        from .tooltip import set_tooltip
+
+        shown = self.fontMetrics().elidedText(self._full, Qt.TextElideMode.ElideMiddle, max(self.width(), 0))
+        super().setText(shown)
+        set_tooltip(self, self._full if shown != self._full else "")
 
 
 def button_icon(name: str, size: int = tk.ICON_SMALL) -> QIcon:

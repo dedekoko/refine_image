@@ -31,6 +31,11 @@ def load(lang: str = DEFAULT_LANG) -> dict[str, str]:
     return _strings
 
 
+def current_lang() -> str:
+    """رمز اللغة المحمَّلة حاليًّا (للسجلّ وتقرير المشكلة)."""
+    return _lang
+
+
 def t(key: str, **params) -> str:
     """نصّ المفتاح بعد تعويض ``{name}`` من المعاملات.
 
