@@ -1,0 +1,59 @@
+# فحص آلي لـ refine_image: فحص الأسرار في commits التغيير، ثم الاختبارات على ويندوز.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: فحص الأسرار
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: secret-guard على commits التغيير
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="origin/${{ github.base_ref }}..HEAD"
+          else
+            RANGE="${{ github.event.before }}..${{ github.sha }}"
+            git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null || RANGE="HEAD~1..HEAD"
+          fi
+          node .github/scripts/secret-guard.js --range "$RANGE" .
+
+  test:
+    name: اختبارات
+    # ويندوز: البرنامج سطح مكتب لويندوز (خطوط النظام، مسارات AppData، ctypes.windll)،
+    # والمستودع عام فدقائق Actions فيه بلا حدّ.
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: تثبيت الاعتماديات
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: فحص الصياغة لكل الملفات
+        run: python -m compileall -q src tests tools
+      - name: الاختبارات على كل الأنوية
+        run: python -m pytest -n auto -q

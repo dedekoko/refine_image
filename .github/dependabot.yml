@@ -1,0 +1,11 @@
+# Dependabot: ينبّه إلى ثغرات المكتبات ويفتح PR بالتحديث أسبوعيًّا.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 3
+  - package-ecosystem: pip          # requirements.txt
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
