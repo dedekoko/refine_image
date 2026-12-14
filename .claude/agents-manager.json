@@ -1,0 +1,9 @@
+{
+  "onDemand": ["build-guide", "tech-guide", "user-guide", "project-archiver", "project-pruner", "code-organizer", "question-tagger", "secrets-file", "terms-guard"],
+  "satisfied": {},
+  "notApplicable": {
+    "self-spread": "برنامج سطح مكتب لويندوز، لا تطبيق جوال"
+  },
+  "ignorePaths": ["tests/", "tools/", ".github/"],
+  "codePaths": []
+}

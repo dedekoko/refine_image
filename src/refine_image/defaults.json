@@ -1,0 +1,11 @@
+{
+  "model": "realesr-animevideov3",
+  "scale": 4,
+  "pdf_as_shown": true,
+  "output_format": "png",
+  "jpg_quality": 95,
+  "vector_dpi": 150,
+  "last_output_dir": "",
+  "theme": "system",
+  "open_output_folder": true
+}
