@@ -333,8 +333,7 @@ def test_report_has_environment_settings_and_log_without_personal_paths(tmp_path
     diagnostics.write_crash_report(*_raise(f"crash at {PHOTO}"))
 
     report = diagnostics.build_report(settings)
-    number, commit = diagnostics.app_version()
-    assert f"version: {number} · {commit}" in report
+    assert f"version: {diagnostics.app_version()}\n" in report
     assert "windows: " in report and "language: ui=ar" in report
     assert "gpu: NVIDIA GeForce RTX 4070" in report
     assert "scale = 3 (user)" in report and "model = realesr-animevideov3 (default)" in report

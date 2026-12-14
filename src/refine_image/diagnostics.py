@@ -62,7 +62,7 @@ _previous_level: int | None = None
 _private: dict[str, re.Pattern[str]] = {}
 _roots_key: tuple | None = None
 _roots: list[tuple[re.Pattern[str], str]] = []
-_version: tuple[str, str] | None = None
+_version: str | None = None
 
 _previous_excepthook: Callable | None = None
 _previous_threading_hook: Callable | None = None
@@ -318,8 +318,8 @@ def recent_log_lines(count: int = REPORT_LOG_LINES, directory: str | os.PathLike
 
 # ---- بيانات البيئة -----------------------------------------------------------
 
-def app_version() -> tuple[str, str]:
-    """(الرقم، البصمة)؛ تُقرأ مرة لأن قراءتها من المصدر تشغّل git."""
+def app_version() -> str:
+    """رقم الإصدار X.Y.Z وحده (لا بصمة commit في أي مكان)؛ يُقرأ مرة."""
     global _version
     if _version is None:
         try:
@@ -327,7 +327,7 @@ def app_version() -> tuple[str, str]:
 
             _version = version_info.get_version()
         except Exception:  # noqa: BLE001 (تقرير الانهيار يُكتب ولو تعذّر الإصدار)
-            _version = ("?", "?")
+            _version = "?"
     return _version
 
 
@@ -336,10 +336,9 @@ def environment_lines() -> list[str]:
 
     أسماء الحقول لاتينية ثابتة ليُقرأ التقرير بالطريقة نفسها عند كل مستخدم. لا اسم جهاز فيها.
     """
-    number, commit = app_version()
     lines = [
         f"app: {APP_NAME}",
-        f"version: {number} · {commit}",
+        f"version: {app_version()}",
         f"build: {'frozen' if getattr(sys, 'frozen', False) else 'source'}",
         f"time: {datetime.now().astimezone().isoformat(timespec='seconds')}",
         f"windows: {platform.platform()}",
@@ -372,7 +371,14 @@ def _write_crash_file(origin: str, body: str) -> Path | None:
     header = [f"=== {APP_NAME} crash report ===", *environment_lines(),
               f"origin: {origin}", f"thread: {threading.current_thread().name}", ""]
     text = sanitize("\n".join(header) + body.rstrip() + "\n")
-    path = _dir / f"{CRASH_PREFIX}{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.txt"
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    path = _dir / f"{CRASH_PREFIX}{stamp}.txt"
+    # ساعة ويندوز قد لا تتقدّم بين انهيارين متتاليين، فيتطابق الاسم ويُكتب تقرير فوق آخر؛
+    # لاحقة رقمية تُبقي كل تقرير في ملفه وتحفظ ترتيب الأسماء.
+    serial = 1
+    while path.exists():
+        path = _dir / f"{CRASH_PREFIX}{stamp}-{serial:03d}.txt"
+        serial += 1
     try:
         path.write_text(text, encoding="utf-8")
         for old in sorted(_dir.glob(CRASH_PREFIX + "*.txt"))[:-CRASH_KEEP]:
@@ -540,7 +546,7 @@ def build_report(settings=None, *, directory: str | os.PathLike | None = None) -
 
     settings: كائن ``Settings`` لتُذكر الإعدادات الحالية (اختياري).
     directory: مجلد سجلّات بديل، وإلا المجلد الجاري.
-    يحوي: الإصدار والبصمة، ويندوز، اسم كرت الشاشة، الإعدادات، آخر تقرير انهيار، وآخر
+    يحوي: الإصدار، ويندوز، اسم كرت الشاشة، الإعدادات، آخر تقرير انهيار، وآخر
     ``REPORT_LOG_LINES`` سطرًا من السجلّ. لا يرفع: قسم يتعذّر جمعه يُذكر مكانه سبب تعذّره.
     """
     parts: list[str] = [f"=== {APP_NAME} problem report ===", *environment_lines()]

@@ -26,10 +26,9 @@ def main(argv: list[str] | None = None) -> int:
     """
     diagnostics.setup(capture_hard_crashes=True)
     diagnostics.install_exception_hooks()
-    number, commit = diagnostics.app_version()
     _log.info(
-        "start version=%s commit=%s build=%s windows=%s python=%s",
-        number, commit, "frozen" if getattr(sys, "frozen", False) else "source",
+        "start version=%s build=%s windows=%s python=%s",
+        diagnostics.app_version(), "frozen" if getattr(sys, "frozen", False) else "source",
         platform.platform(), platform.python_version(),
     )
     try:

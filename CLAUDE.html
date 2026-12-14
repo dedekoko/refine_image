@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- md2html:v1.3 src=CLAUDE.md sha=36c7823e33889ead — مولَّد آلِيًّا من CLAUDE.md، لا تعدّله بيدك -->
+<!-- md2html:v1.3 src=CLAUDE.md sha=9e6595ab659259db — مولَّد آلِيًّا من CLAUDE.md، لا تعدّله بيدك -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -94,12 +94,13 @@ footer.foot{margin-top:48px;padding-top:12px;border-top:1px solid var(--border);
 <li dir="auto">لا تُرسم الصورة الرئيسية للصفحة حين يمكن أخذ بكسلاتها مباشرة: الرسم عند إزاحة كسرية ينعّمها، والتكبير يضخّم ذلك.</li>
 <li dir="auto">التكبير 4 أضعاف حدّ أقصى؛ النماذج مدرَّبة عليه.</li>
 <li dir="auto">لا تُستعمل PyMuPDF (رخصتها AGPL).</li>
-<li dir="auto">الإصدار يُعرض رقمًا وحده <code>X.Y.Z</code> (قرار المستخدم 2026-12-03، يخصّ هذا المشروع): لا بصمة commit في الواجهة ولا في اسم الملف التنفيذي ولا في خصائصه؛ البصمة في السجلّ و«تقرير المشكلة» فقط.</li>
+<li dir="auto">الإصدار <code>X.Y.Z</code> وحده في كل مكان (الواجهة، السجلّ، تقرير المشكلة، اسم الملف وخصائصه)، بلا بصمة commit. <code>.\build.ps1</code> يرفع PATCH في كل بناء ويعدّل <code>version.json</code>، فيُودَع بعد البناء؛ <code>-KeepVersion</code> يعيد البناء بالرقم نفسه، و<code>-Bump minor|major</code> للمقطعين الأعلى.</li>
 </ul>
 
 <footer class="foot">مولَّد آلِيًّا من <code>CLAUDE.md</code> — التعديل في ملف الـ MD ثم يُحدَّث هذا الملف تلقائيًّا.</footer>
 </main>
 </div>
+
 <script>
 (function(){
   var root=document.documentElement,btn=document.getElementById('theme');

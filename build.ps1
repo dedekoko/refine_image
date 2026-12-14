@@ -2,14 +2,17 @@
 .SYNOPSIS
   بناء refine_image وختم الإصدار.
 .DESCRIPTION
-  بناء عادي:   .\build.ps1                (لا يغيّر version.json ولا أي ملف متتبَّع)
-  بناء إصدار:  .\build.ps1 -Bump patch    (أو minor أو major؛ من شجرة نظيفة)
-  الرقم من version.json (MAJOR.MINOR.PATCH فقط). اسم الناتج والواجهة يحملان الرقم وحده؛
-  والبصمة تُختم في src\refine_image\_build_stamp.py للسجلّ وتقرير المشكلة فقط.
+  بناء عادي:     .\build.ps1               (يرفع المقطع الثالث PATCH: كل بناء برقمه)
+  بالرقم نفسه:   .\build.ps1 -KeepVersion  (يعيد البناء دون رفع الرقم)
+  قدرة جديدة:    .\build.ps1 -Bump minor   (أو major؛ يصفّر ما بعده)
+  الرقم من version.json (MAJOR.MINOR.PATCH فقط)، وهو وحده في اسم الناتج والواجهة والسجلّ
+  وخصائص الملف: لا حروف ولا بصمة commit ولا dirty في أي مكان. version.json ملف متتبَّع،
+  فيُودَع بعد البناء مع ما بُني.
 #>
 param(
-    [ValidateSet('patch', 'minor', 'major')][string]$Bump,
-    [switch]$StampOnly   # يولّد الختم ويطبع الاسم دون PyInstaller (للتحقق)
+    [ValidateSet('minor', 'major')][string]$Bump,
+    [switch]$KeepVersion,   # يعيد البناء بالرقم الحالي
+    [switch]$StampOnly      # يولّد الختم ويطبع الاسم دون رفع الرقم ولا PyInstaller (للتحقق)
 )
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
@@ -35,50 +38,26 @@ function Step-Version([string]$Part) {
     [IO.File]::WriteAllText($VersionFile, $json + "`n", $Utf8)
 }
 
-function Get-GitState {
-    <# يعيد البصمة القصيرة وهل الشجرة معدَّلة؛ بلا git تكون البصمة nogit ولا يفشل البناء. #>
-    $commit = 'nogit'; $dirty = $false
-    if (Get-Command git -ErrorAction SilentlyContinue) {
-        $c = (git -C $Root rev-parse --short HEAD 2>$null)
-        if ($LASTEXITCODE -eq 0 -and $c) {
-            $commit = $c.Trim()
-            $dirty = [bool](git -C $Root status --porcelain 2>$null)
-        }
-    }
-    [pscustomobject]@{ Commit = $commit; Dirty = $dirty }
-}
-
-function Write-Stamp($Number, $Commit, $Dirty) {
-    <# يولّد ملف الختم الذي تقرؤه version_info.py في النسخة المبنيّة، ويعيد البصمة المختومة. #>
-    $fp = if ($Dirty) { "$Commit-dirty" } else { $Commit }
+function Write-Stamp($Number) {
+    <# يولّد ملف الختم الذي تقرؤه version_info.py في النسخة المبنيّة: الرقم وتاريخ البناء فقط. #>
     $built = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-    $body = "# مولَّد بـ build.ps1، لا يُعدَّل ولا يُودَع.`nVERSION = `"$Number`"`nCOMMIT = `"$fp`"`nBUILT_AT = `"$built`"`n"
+    $body = "# مولَّد بـ build.ps1، لا يُعدَّل ولا يُودَع.`nVERSION = `"$Number`"`nBUILT_AT = `"$built`"`n"
     [IO.File]::WriteAllText($StampFile, $body, $Utf8)
-    $fp
 }
 
-# --- رفع الرقم (عند الإصدار فقط) ---
-if ($Bump) {
-    $git = Get-GitState
-    $others = $null
-    if ($git.Commit -ne 'nogit') {
-        $others = git -C $Root status --porcelain | Where-Object { $_ -notmatch 'version\.json$' }
-    }
-    if ($others) { throw 'الشجرة غير نظيفة: أودِع تعديلاتك قبل بناء إصدار.' }
-    Step-Version $Bump
-}
+# --- رفع الرقم: كل بناء يرفع PATCH، إلا مع -KeepVersion أو -StampOnly ---
+if ($Bump -and $KeepVersion) { throw 'لا يجتمع -Bump و-KeepVersion.' }
+if ($Bump) { Step-Version $Bump }
+elseif (-not $KeepVersion -and -not $StampOnly) { Step-Version 'patch' }
 
 # --- الختم ---
 $v = Read-Version
 $Number = '{0}.{1}.{2}' -f $v.major, $v.minor, $v.patch
-$git = Get-GitState
-$Fingerprint = Write-Stamp $Number $git.Commit $git.Dirty
+Write-Stamp $Number
 
-# اسم الناتج: الرقم وحده دائمًا (قرار المستخدم 2026-12-03: لا بصمة مع الإصدار في الاسم
-# ولا في الواجهة). البصمة تبقى في ملف الختم للسجلّ وتقرير المشكلة فقط.
-# (الناتج برنامج محمول يعمل مباشرة لا مثبّت، فلا «Setup» في اسمه)
+# اسم الناتج: الرقم وحده (الناتج برنامج محمول يعمل مباشرة لا مثبّت، فلا «Setup» في اسمه)
 $OutName = "$AppName-$Number"
-Write-Host "الإصدار $Number · $Fingerprint -> $OutName"
+Write-Host "الإصدار $Number -> $OutName"
 
 # خصائص الـ exe: أربعة أجزاء داخليًّا فقط (الرابع صفر دائمًا)
 $VerTuple = '{0}, {1}, {2}, 0' -f $v.major, $v.minor, $v.patch

@@ -1,59 +1,48 @@
-"""الإصدار: الرقم «X.Y.Z» للعرض، والبصمة (مع -dirty إن كانت الشجرة معدَّلة) للتشخيص فقط.
+"""الإصدار: رقم بثلاثة مقاطع «X.Y.Z» وحده، في كل مكان.
 
-في النسخة المبنيّة يُقرأ من ملف الختم `_build_stamp.py` الذي يولّده build.ps1؛
-وعند التشغيل من المصدر يُقرأ الرقم من version.json والبصمة من git مباشرة.
+القاعدة العامة (2026-12-07): لا حروف ولا بصمة commit ولا ``dirty`` مع الإصدار، لا في
+الواجهة ولا في السجلّ ولا في تقرير المشكلة ولا في اسم الملف. كل بناء يرفع المقطع الثالث
+في ``build.ps1``، فالرقم نفسه يميّز البناء.
+
+في النسخة المبنيّة يُقرأ الرقم من ملف الختم ``_build_stamp.py`` الذي يولّده build.ps1؛
+وعند التشغيل من المصدر يُقرأ من ``version.json`` مباشرة.
 """
 from __future__ import annotations
 
 import json
-import subprocess
+import sys
 from pathlib import Path
 
 # جذر المشروع حين يُشغَّل من المصدر: src/refine_image/version_info.py -> الجذر
 _ROOT = Path(__file__).resolve().parents[2]
+_UNKNOWN = "0.0.0"
 
 
-def _git(*args: str) -> str | None:
-    """ينفّذ أمر git في جذر المشروع ويعيد خرجه، أو None إن تعذّر (لا git أو لا مستودع)."""
-    try:
-        out = subprocess.run(
-            ["git", *args], cwd=_ROOT, capture_output=True, text=True,
-            timeout=5, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return out.stdout.strip() if out.returncode == 0 else None
-
-
-def _from_source() -> tuple[str, str]:
-    """يعيد (الرقم، البصمة) من version.json وgit؛ البصمة `nogit` إن لم يتوفّر git."""
+def _from_source() -> str:
+    """يعيد الرقم من version.json، أو ``0.0.0`` إن تعذّرت قراءته."""
     try:
         v = json.loads((_ROOT / "version.json").read_text(encoding="utf-8"))
-        number = f"{v['major']}.{v['minor']}.{v['patch']}"
-    except (OSError, ValueError, KeyError):
-        number = "0.0.0"
-    commit = _git("rev-parse", "--short", "HEAD")
-    if not commit:
-        return number, "nogit"
-    if _git("status", "--porcelain"):
-        commit += "-dirty"
-    return number, commit
+        return f"{int(v['major'])}.{int(v['minor'])}.{int(v['patch'])}"
+    except (OSError, ValueError, KeyError, TypeError):
+        return _UNKNOWN
 
 
-def get_version() -> tuple[str, str]:
-    """يعيد (الرقم X.Y.Z، البصمة): من الختم في النسخة المبنيّة، وإلا من المصدر."""
-    try:
-        from . import _build_stamp
-        return _build_stamp.VERSION, _build_stamp.COMMIT
-    except ImportError:
-        return _from_source()
+def get_version() -> str:
+    """يعيد الرقم X.Y.Z: من الختم في النسخة المبنيّة، ومن version.json عند التشغيل من المصدر.
+
+    لماذا لا يُقرأ الختم من المصدر: ملف الختم يبقى في الشجرة بعد آخر بناء، فلو قُرئ لعرض
+    التشغيل من المصدر رقم ذلك البناء لا الرقم الحالي.
+    """
+    if getattr(sys, "frozen", False):
+        try:
+            from . import _build_stamp
+
+            return str(_build_stamp.VERSION)
+        except ImportError:
+            pass
+    return _from_source()
 
 
 def version_text() -> str:
-    """نصّ الإصدار للعرض في الواجهة: الرقم وحده، مثل `1.0.0`.
-
-    قرار المستخدم (2026-12-03): لا تظهر بصمة الـ commit مع الإصدار في الواجهة ولا في اسم
-    الملف. تبقى البصمة في السجلّ و«تقرير المشكلة» وحدهما (``get_version``) لتمييز البناء
-    عند التشخيص.
-    """
-    return get_version()[0]
+    """نصّ الإصدار للعرض في الواجهة، مثل ``1.0.3``."""
+    return get_version()
