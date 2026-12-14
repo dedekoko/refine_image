@@ -18,3 +18,4 @@
 {"agent":"requests-tracker","mode":"changed","date":"2026-12-14T14:55:36Z","commit":"7ae6e07","result":"ok","note":"#1: لا ملف طلبات في المشروع، ولا بند في الملف العام يخصه؛ نُقل 0، حُدّث 0"}
 {"agent":"fluent-ui","mode":"changed","date":"2026-12-14T00:00:00Z","commit":"7ae6e07","result":"ok","note":"فحص ElidedLabel وQScrollArea و_fit_height وcrash.py: سليمة، بلا تعديل؛ 250 ناجحًا و1 xfailed"}
 {"agent":"ui-strings","mode":"changed","date":"2026-12-14T00:00:00Z","commit":"7ae6e07","result":"ok","note":"فحص ما تغيّر منذ 91398d4: لا نصوص ظاهرة مكتوبة في الكود، كل مفاتيح t() موجودة في ar.json؛ نُقل 0"}
+{"agent":"requests-tracker","mode":"changed","date":"2026-12-14T00:00:00Z","commit":"9f092d3","result":"ok","note":"#3: لا ملف طلبات في المشروع ولا بند في الملف العام يخص refine_image؛ الفرق version.json 1.0.0 إلى 1.0.1؛ نُقل 0، حُدّث 0"}
